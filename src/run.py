@@ -45,7 +45,8 @@ def main():
     for name, df in [("val", val), ("test", test)]:
         s = scores[name]
         s["random"] = np.zeros(len(df))
-        s["resume_prior (ignores the job)"] = rankers.resume_prior(fit, df)
+        # validation: only the leak-free fitting set is known; test: all training labels are
+        s["resume_prior (ignores the job)"] = rankers.resume_prior(fit if name == "val" else train, df)
         s["BM25"] = rankers.bm25(df, corpus_resumes)
         s["TF-IDF cosine"] = rankers.tfidf_cosine(df, corpus_all)
         print(name, "lexical done", flush=True)
@@ -66,24 +67,36 @@ def main():
     def on_epoch(ep, tok, model):
         return evaluate(val, cross.predict(tok, model, val.jd, val.resume, dev))["ndcg@10"]
 
-    tok, ce, history, sec = cross.finetune(fit, dev, epochs=1 if SMOKE else 3, on_epoch=on_epoch,
-                                           log=lambda r: print("ce", r, flush=True))
+    epochs = 1 if SMOKE else 3
+    # A: trained on the leak-free fitting set, best epoch chosen on validation
+    tok, ce, history, sec = cross.finetune(fit, dev, epochs=epochs, on_epoch=on_epoch,
+                                           log=lambda r: print("ce_A", r, flush=True))
     for name, df in [("val", val), ("test", test)]:
-        scores[name]["cross-encoder, fine-tuned"] = cross.predict(tok, ce, df.jd, df.resume, dev)
+        scores[name]["cross-encoder, fine-tuned (A: leak-free pairs)"] = cross.predict(tok, ce, df.jd, df.resume, dev)
+    del ce
+    torch.cuda.empty_cache()
+    # B: trained on every training pair, fixed epochs (no leak-free validation is possible)
+    full = train if not SMOKE else train.head(300)
+    tok, ce, _, sec_b = cross.finetune(full, dev, epochs=epochs, log=lambda r: print("ce_B", r, flush=True))
+    scores["test"]["cross-encoder, fine-tuned (B: all training pairs)"] = cross.predict(tok, ce, test.jd, test.resume, dev)
 
-    results = {"data": info, "finetune": {"history": history, "train_sec": sec}, "val": {}, "test": {}}
+    results = {"data": info, "finetune": {"A_history": history, "A_train_sec": sec, "B_train_sec": sec_b,
+                                          "B_epochs": epochs}, "val": {}, "test": {}}
     for name, df in [("val", val), ("test", test)]:
         for k, v in scores[name].items():
             results[name][k] = evaluate(df, v)
             print(name, k, results[name][k], flush=True)
-    ft = "cross-encoder, fine-tuned"
-    results["comparisons"] = {
-        f"{name}: {ft} minus {other}": bootstrap_diff(df, scores[name][ft], scores[name][other])
-        for name, df in [("val", val), ("test", test)]
-        for other in ["BM25", "BGE-small embeddings", "resume_prior (ignores the job)"]}
-    # does the fine-tuned model lean on resume identity? correlation of its test scores with the prior
-    results["test_corr_finetuned_vs_prior"] = round(float(np.corrcoef(
-        scores["test"][ft], scores["test"]["resume_prior (ignores the job)"])[0, 1]), 3)
+    A, B = "cross-encoder, fine-tuned (A: leak-free pairs)", "cross-encoder, fine-tuned (B: all training pairs)"
+    prior = "resume_prior (ignores the job)"
+    results["comparisons"] = {}
+    for other in ["BM25", "BGE-small embeddings", "MiniLM-L6 embeddings", "random"]:
+        results["comparisons"][f"val: A minus {other}"] = bootstrap_diff(val, scores["val"][A], scores["val"][other])
+    for other in ["BM25", "BGE-small embeddings", prior, A]:
+        results["comparisons"][f"test: B minus {other}"] = bootstrap_diff(test, scores["test"][B], scores["test"][other])
+    results["comparisons"]["test: prior minus BM25"] = bootstrap_diff(test, scores["test"][prior], scores["test"]["BM25"])
+    # how much does each fine-tuned model's test ranking follow the job-blind resume prior?
+    results["test_corr_with_prior"] = {k: round(float(np.corrcoef(scores["test"][k], scores["test"][prior])[0, 1]), 3)
+                                       for k in [A, B, "BM25"]}
 
     out = ROOT / "results"
     out.mkdir(exist_ok=True)
