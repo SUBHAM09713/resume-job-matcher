@@ -1,0 +1,247 @@
+{
+  "data": {
+    "train_pairs": 6241,
+    "test_pairs": 1759,
+    "fit_pairs": 690,
+    "val_pairs": 1132,
+    "val_job_descriptions": 56,
+    "test_job_descriptions": 71,
+    "test_resumes_seen_in_train": 1758,
+    "test_resumes_seen_in_fit": 162,
+    "val_resumes_seen_in_fit": 0,
+    "label_share_test": {
+      "No Fit": 0.487,
+      "Good Fit": 0.26,
+      "Potential Fit": 0.252
+    }
+  },
+  "finetune": {
+    "A_history": [
+      {
+        "epoch": 1,
+        "val_score": 0.7603
+      },
+      {
+        "epoch": 2,
+        "val_score": 0.7799
+      },
+      {
+        "epoch": 3,
+        "val_score": 0.7813
+      }
+    ],
+    "A_train_sec": 61.3,
+    "B_train_sec": 256.8,
+    "B_epochs": 3
+  },
+  "val": {
+    "random": {
+      "ndcg@5": 0.4713,
+      "ndcg@10": 0.5356,
+      "mrr_good": 0.5303,
+      "good_in_top5": 0.8846,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    },
+    "resume_prior (ignores the job)": {
+      "ndcg@5": 0.4713,
+      "ndcg@10": 0.5356,
+      "mrr_good": 0.5303,
+      "good_in_top5": 0.8846,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    },
+    "BM25": {
+      "ndcg@5": 0.668,
+      "ndcg@10": 0.7168,
+      "mrr_good": 0.7462,
+      "good_in_top5": 0.8846,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    },
+    "TF-IDF cosine": {
+      "ndcg@5": 0.7102,
+      "ndcg@10": 0.7345,
+      "mrr_good": 0.7673,
+      "good_in_top5": 1.0,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    },
+    "MiniLM-L6 embeddings": {
+      "ndcg@5": 0.7017,
+      "ndcg@10": 0.7349,
+      "mrr_good": 0.7449,
+      "good_in_top5": 1.0,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    },
+    "BGE-small embeddings": {
+      "ndcg@5": 0.7071,
+      "ndcg@10": 0.7314,
+      "mrr_good": 0.7212,
+      "good_in_top5": 0.9615,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    },
+    "cross-encoder, not fine-tuned": {
+      "ndcg@5": 0.6581,
+      "ndcg@10": 0.6851,
+      "mrr_good": 0.6689,
+      "good_in_top5": 0.9231,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    },
+    "cross-encoder, fine-tuned (A: leak-free pairs)": {
+      "ndcg@5": 0.7578,
+      "ndcg@10": 0.7813,
+      "mrr_good": 0.825,
+      "good_in_top5": 1.0,
+      "job_descriptions": 56,
+      "skipped_all_no_fit": 6
+    }
+  },
+  "test": {
+    "random": {
+      "ndcg@5": 0.5056,
+      "ndcg@10": 0.5638,
+      "mrr_good": 0.6344,
+      "good_in_top5": 0.8929,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "resume_prior (ignores the job)": {
+      "ndcg@5": 0.6479,
+      "ndcg@10": 0.6924,
+      "mrr_good": 0.7003,
+      "good_in_top5": 0.9643,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "BM25": {
+      "ndcg@5": 0.6034,
+      "ndcg@10": 0.625,
+      "mrr_good": 0.7042,
+      "good_in_top5": 0.9643,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "TF-IDF cosine": {
+      "ndcg@5": 0.6271,
+      "ndcg@10": 0.6553,
+      "mrr_good": 0.7045,
+      "good_in_top5": 0.9286,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "MiniLM-L6 embeddings": {
+      "ndcg@5": 0.6825,
+      "ndcg@10": 0.7061,
+      "mrr_good": 0.8396,
+      "good_in_top5": 0.9643,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "BGE-small embeddings": {
+      "ndcg@5": 0.659,
+      "ndcg@10": 0.6818,
+      "mrr_good": 0.7381,
+      "good_in_top5": 1.0,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "cross-encoder, not fine-tuned": {
+      "ndcg@5": 0.6131,
+      "ndcg@10": 0.6462,
+      "mrr_good": 0.751,
+      "good_in_top5": 0.9286,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "cross-encoder, fine-tuned (A: leak-free pairs)": {
+      "ndcg@5": 0.6841,
+      "ndcg@10": 0.705,
+      "mrr_good": 0.8083,
+      "good_in_top5": 0.9643,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    },
+    "cross-encoder, fine-tuned (B: all training pairs)": {
+      "ndcg@5": 0.7672,
+      "ndcg@10": 0.7452,
+      "mrr_good": 0.8423,
+      "good_in_top5": 1.0,
+      "job_descriptions": 71,
+      "skipped_all_no_fit": 10
+    }
+  },
+  "comparisons": {
+    "val: A minus BM25": {
+      "mean_diff": 0.0645,
+      "ci95": [
+        0.0065,
+        0.1242
+      ]
+    },
+    "val: A minus BGE-small embeddings": {
+      "mean_diff": 0.0498,
+      "ci95": [
+        0.0008,
+        0.1001
+      ]
+    },
+    "val: A minus MiniLM-L6 embeddings": {
+      "mean_diff": 0.0464,
+      "ci95": [
+        0.0023,
+        0.0851
+      ]
+    },
+    "val: A minus random": {
+      "mean_diff": 0.2456,
+      "ci95": [
+        0.1743,
+        0.3177
+      ]
+    },
+    "test: B minus BM25": {
+      "mean_diff": 0.1203,
+      "ci95": [
+        0.061,
+        0.1789
+      ]
+    },
+    "test: B minus BGE-small embeddings": {
+      "mean_diff": 0.0634,
+      "ci95": [
+        0.0106,
+        0.1262
+      ]
+    },
+    "test: B minus resume_prior (ignores the job)": {
+      "mean_diff": 0.0529,
+      "ci95": [
+        -0.0044,
+        0.1108
+      ]
+    },
+    "test: B minus cross-encoder, fine-tuned (A: leak-free pairs)": {
+      "mean_diff": 0.0403,
+      "ci95": [
+        -0.0048,
+        0.087
+      ]
+    },
+    "test: prior minus BM25": {
+      "mean_diff": 0.0674,
+      "ci95": [
+        -0.0045,
+        0.1395
+      ]
+    }
+  },
+  "test_corr_with_prior": {
+    "cross-encoder, fine-tuned (A: leak-free pairs)": 0.131,
+    "cross-encoder, fine-tuned (B: all training pairs)": 0.357,
+    "BM25": 0.015
+  }
+}
