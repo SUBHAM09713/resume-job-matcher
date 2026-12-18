@@ -100,6 +100,12 @@ def main():
 
     out = ROOT / "results"
     out.mkdir(exist_ok=True)
+    for name, df in [("val", val), ("test", test)]:
+        rows = df[["jid", "rid", "rel"]].copy()
+        for k, v in scores[name].items():
+            rows[k] = np.asarray(v, dtype=float)
+        if not SMOKE:
+            rows.to_csv(out / f"scores_{name}.csv.gz", index=False)
     (out / ("metrics_smoke.json" if SMOKE else "metrics.json")).write_text(json.dumps(results, indent=2))
     if not SMOKE:
         from src.plots import ndcg_chart

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from src.data import leak_free_split
-from src.metrics import evaluate, ndcg, reciprocal_rank
+from src.metrics import bootstrap_diff, evaluate, ndcg, reciprocal_rank
 
 
 def test_ndcg_perfect_and_reversed():
@@ -40,3 +40,12 @@ def test_leak_free_split_has_no_shared_jobs_or_resumes():
     assert not set(fit.jid) & set(val.jid)
     assert not set(fit.rid) & set(val.rid)
     assert len(val) > 0 and len(fit) > 0
+
+
+def test_bootstrap_matches_evaluate_including_ties():
+    d = toy(n_jd=40)
+    d = d.sort_values("rel").reset_index(drop=True)  # file order worst-first, like a sorted dataset
+    good = d.rel.to_numpy() + 0.0
+    const = np.zeros(len(d))
+    diff = bootstrap_diff(d, good, const)["mean_diff"]
+    assert abs(diff - (evaluate(d, good)["ndcg@10"] - evaluate(d, const)["ndcg@10"])) < 1e-3

@@ -24,12 +24,17 @@ def reciprocal_rank(rels_in_rank_order, target=2):
     return 1.0 / (hits[0] + 1) if len(hits) else np.nan
 
 
+def tie_breaker(n, seed=0):
+    """Random order among equal scores, shared by every function here."""
+    return np.random.default_rng([seed, 7919]).random(n)
+
+
 def evaluate(df: pd.DataFrame, scores, seed: int = 0) -> dict:
     """df has columns jid and rel; scores is one number per row (higher = better fit).
     Ties are broken at random (fixed seed) so a constant score is not secretly favoured."""
     d = df[["jid", "rel"]].copy()
     d["s"] = np.asarray(scores, dtype=float)
-    d["tie"] = np.random.default_rng([seed, 7919]).random(len(d))
+    d["tie"] = tie_breaker(len(d), seed)
     out = {"ndcg@5": [], "ndcg@10": [], "mrr_good": [], "good_in_top5": []}
     n_jd = skipped = 0
     for _, g in d.groupby("jid"):
@@ -50,16 +55,18 @@ def evaluate(df: pd.DataFrame, scores, seed: int = 0) -> dict:
 
 
 def bootstrap_diff(df, a, b, metric="ndcg@10", n=1000, seed=0):
-    """Resample job descriptions with replacement; 95% interval for metric(a) - metric(b)."""
+    """Resample job descriptions with replacement; 95% interval for metric(a) - metric(b).
+    Ties are broken exactly as in `evaluate`."""
+    k = int(metric.split("@")[1])
     d = df[["jid", "rel"]].copy()
     d["a"], d["b"] = np.asarray(a, float), np.asarray(b, float)
+    d["tie"] = tie_breaker(len(d), seed)
     per = []
     for _, g in d.groupby("jid"):
         if g.rel.max() == 0:
             continue
-        k = int(metric.split("@")[1])
-        ra = g.sort_values("a", ascending=False).rel.to_numpy()
-        rb = g.sort_values("b", ascending=False).rel.to_numpy()
+        ra = g.sort_values(["a", "tie"], ascending=False).rel.to_numpy()
+        rb = g.sort_values(["b", "tie"], ascending=False).rel.to_numpy()
         per.append(ndcg(ra, k) - ndcg(rb, k))
     per = np.array(per)
     rng = np.random.default_rng(seed)
